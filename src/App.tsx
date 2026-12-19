@@ -17,7 +17,9 @@ const links = {pancreas:'Pancreas', net:'Appendiceal NET', hamn:'HAMN'};
 type Module = keyof typeof links;
 function activeModule():Module {
   const hash = location.hash.slice(1).toLowerCase();
-  return hash === 'net' || hash === 'hamn' ? hash : 'pancreas';
+  if (hash === 'pancreas' || hash === 'net' || hash === 'hamn') return hash;
+  if (hash === 'lamn' || location.pathname.endsWith('/net.html')) return 'net';
+  return 'pancreas';
 }
 
 function AppendixPanel({profile, stage}:{profile:ProtocolProfile; stage:ReferenceStage}) {
