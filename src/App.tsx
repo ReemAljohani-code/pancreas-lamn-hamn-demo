@@ -7,25 +7,24 @@ import {StagePanel} from './StagePanel';
 import {stagePancreas, initialPancreas} from './pancreas';
 import {pancreasSource} from './sources';
 import {appendix} from './profiles';
-import type {ProtocolProfile} from './profiles';
+import type {ProtocolProfile, ReferenceStage} from './profiles';
+import {netPreset, netStage} from './appendixNet';
+import {NetControls} from './NetControls';
 import {AppendixHistology} from './AppendixHistology';
 
 const PancreasAnatomy = lazy(() => import('./PancreasAnatomy'));
-const links = {pancreas:'Pancreas', lamn:'LAMN', hamn:'HAMN'};
+const links = {pancreas:'Pancreas', net:'Appendiceal NET', hamn:'HAMN'};
 type Module = keyof typeof links;
 function activeModule():Module {
   const hash = location.hash.slice(1).toLowerCase();
-  return hash === 'lamn' || hash === 'hamn' ? hash : 'pancreas';
+  return hash === 'net' || hash === 'hamn' ? hash : 'pancreas';
 }
 
-function AppendixPanel({profile, index}:{profile:ProtocolProfile; index:number}) {
-  const stage = profile.stages[index];
+function AppendixPanel({profile, stage}:{profile:ProtocolProfile; stage:ReferenceStage}) {
   return <aside className="stage-panel reference-panel" aria-label="Category reference">
     <div className="stage-result" aria-live="polite" aria-atomic="true">
       <div className="eyebrow"><span className="live-dot"/>pT CATEGORY</div>
-      <div className="stage-value" data-testid="stage-category">{stage.code.split(' ')[0]}
-        {stage.code.includes('LAMN') && <small> (LAMN)</small>}
-      </div>
+      <div className="stage-value" data-testid="stage-category">{stage.code}</div>
       <div className="stage-divider"/>
       <h3>Illustrated criterion</h3>
       <p>{stage.summary}</p>
@@ -33,7 +32,7 @@ function AppendixPanel({profile, index}:{profile:ProtocolProfile; index:number})
     </div>
     <div className="reference-scope"><h3>Scope</h3><p>{profile.scope}</p></div>
     <div className="clinical-note"><p>{profile.caveat}</p></div>
-    <a className="reference-source" href={profile.source.url+'#page=8'} target="_blank" rel="noreferrer">
+    <a className="reference-source" href={profile.source.url+'#page='+profile.source.pages} target="_blank" rel="noreferrer">
       CAP source · p. {profile.source.pages} <ArrowUpRight size={15}/>
     </a>
     <div className="review-label"><span/>Medical review pending</div>
@@ -47,10 +46,17 @@ function Workspace({module}:{module:Module}) {
   const [transparent, setTransparent] = useState(false);
   const [cutaway, setCutaway] = useState(false);
   const [isolate, setIsolate] = useState(false);
-  const [index, setIndex] = useState(0);
+  const [hamnIndex, setHamnIndex] = useState(0);
+  const [net, setNet] = useState(() => netPreset(0));
   const profile = module === 'pancreas' ? null : appendix[module];
+  const stage = module === 'net' ? netStage(net) : appendix.hamn.stages[hamnIndex];
+  const index = profile?.stages.findIndex(item => item.code === stage.code) ?? 0;
+  function select(next:number) {
+    if (module === 'net') setNet(netPreset(next));
+    else setHamnIndex(next);
+  }
   function reset() {
-    setIndex(0);
+    select(0);
     setLabels(true);
     setTransparent(false);
     setCutaway(false);
@@ -80,15 +86,20 @@ function Workspace({module}:{module:Module}) {
             <span className="eyebrow">EXPLORE A CATEGORY</span>
             <div className="reference-stage-tabs" role="group" aria-label="Category scenarios">
               {profile.stages.map((stage,i) =>
-                <button key={stage.code} className={index===i?'active':''} aria-pressed={index===i} onClick={()=>setIndex(i)}>{stage.code}</button>)}
+                <button key={stage.code} className={index===i?'active':''} aria-pressed={index===i} onClick={()=>select(i)}>{stage.code}</button>)}
             </div>
             <div className="reference-control-bottom">
               <span>{index+1} / {profile.stages.length}</span>
-              <button disabled={index===0} onClick={()=>setIndex(index-1)}>Previous</button>
-              <button disabled={index===profile.stages.length-1} onClick={()=>setIndex(index+1)}>Next</button>
+              <button disabled={index===0} onClick={()=>select(index-1)}>Previous</button>
+              <button disabled={index===profile.stages.length-1} onClick={()=>select(index+1)}>Next</button>
             </div>
+            {module === 'net' && <NetControls key={resetKey} value={net} onChange={setNet}/>}
           </div>
-          <AppendixHistology key={resetKey} profile={profile} labels={labels} index={index} onSelect={setIndex}/>
+          <AppendixHistology key={resetKey} profile={profile} labels={labels} stage={stage}
+            index={module === 'net' ? net.extent : index}
+            onSelect={i=> module === 'net' ? setNet({...net,extent:i}) : select(i)}
+            sizeMm={module === 'net' ? net.sizeMm : undefined}
+            onResize={mm=>setNet({...net,sizeMm:mm})}/>
         </> : <>
           <PancreasControls key={resetKey} state={pancreas} onChange={setPancreas}
             transparent={transparent} setTransparent={setTransparent} cutaway={cutaway}
@@ -99,11 +110,11 @@ function Workspace({module}:{module:Module}) {
           </Suspense>
         </>}
         <div className="canvas-bottom">
-          <span className="tumor-key"><i/>{profile ? profile.stages[index].structure : 'Invasive tumor'}</span>
+          <span className="tumor-key"><i/>{profile ? stage.structure : 'Invasive tumor'}</span>
           <span className="model-review">CAP {profile?.source.version ?? pancreasSource.version}</span>
         </div>
       </section>
-      {profile ? <AppendixPanel profile={profile} index={index}/> : <StagePanel result={stagePancreas(pancreas)}/>}
+      {profile ? <AppendixPanel profile={profile} stage={stage}/> : <StagePanel result={stagePancreas(pancreas)}/>}
     </div>
   </>;
 }
@@ -139,12 +150,14 @@ export default function App() {
     {about && <Modal title="About & sources" onClose={()=>setAbout(false)}>
       <div className="source-content">
         <p>Developed by <strong>Reem Aljohani</strong>.</p>
-        <p>Rotate the pancreas and drag the tumor edge, or enter its diameter in centimeters. In LAMN and HAMN, drag the arrow through the wall layers to explore the illustrated categories.</p>
+        <p>Rotate the pancreas and drag the tumor edge, or enter its diameter in centimeters. In either appendix diagram, drag vertically to explore depth. In Appendiceal NET, drag horizontally or enter a size to change the tumor diameter independently.</p>
         <h3>College of American Pathologists protocols</h3>
         <p><a href={pancreasSource.url+'#page=9'} target="_blank" rel="noreferrer">Pancreas (Exocrine) · {pancreasSource.version}</a><br/>
           {pancreasSource.edition} · pp. {pancreasSource.pages}<br/>{pancreasSource.note}</p>
-        <p><a href={appendix.lamn.source.url+'#page=8'} target="_blank" rel="noreferrer">Appendix · {appendix.lamn.source.version}</a>
-          <br/>{appendix.lamn.edition} · p. {appendix.lamn.source.pages}</p>
+        <p><a href={appendix.net.source.url+'#page=7'} target="_blank" rel="noreferrer">Appendix NET · {appendix.net.source.version}</a>
+          <br/>{appendix.net.edition} · p. {appendix.net.source.pages}</p>
+        <p><a href={appendix.hamn.source.url+'#page=8'} target="_blank" rel="noreferrer">Appendix · {appendix.hamn.source.version}</a>
+          <br/>{appendix.hamn.edition} · p. {appendix.hamn.source.pages}</p>
         <p>These illustrations are for education only. The examples are separate scenarios. Medical and anatomical review is pending. Do not use the models for patient care or treatment decisions.</p>
       </div>
     </Modal>}

@@ -1,55 +1,57 @@
 {
-  "lamn": {
-    "id": "appendix-lamn",
-    "name": "Low-grade appendiceal mucinous neoplasm",
-    "shortName": "Low-grade appendiceal mucinous neoplasm",
+  "net": {
+    "id": "appendix-net",
+    "name": "Appendiceal neuroendocrine tumor",
+    "shortName": "Appendiceal neuroendocrine tumor",
     "group": "Gastrointestinal",
     "protocolIds": [
-      "appendix"
+      "appendix-net"
     ],
     "organ": "appendix",
     "visual": "wall",
     "edition": "AJCC version 9",
     "source": {
-      "url": "https://www.cap.org/wp-content/uploads/protocols/Appendix_5.1.0.0.REL_CAPCP.pdf?download=true",
-      "version": "5.1.0.0",
-      "pages": "8",
+      "url": "https://www.cap.org/wp-content/uploads/2026/07/Appendix.NET_5.0.0.0.REL_CAPCP.pdf?download=true",
+      "version": "5.0.0.0",
+      "pages": "7",
       "checked": "2026-10-10"
     },
-    "scope": "LAMN uses its own wall-confinement rule.",
-    "caveat": "LAMN has no pT1 or pT2 category. Serosal mucin must be distinguished from processing contamination.",
+    "scope": "Well-differentiated appendiceal neuroendocrine tumor.",
+    "caveat": "The adjacent organ example excludes extension confined to the subserosa of neighboring bowel.",
     "stages": [
       {
-        "code": "pTis (LAMN)",
-        "summary": "LAMN remains within the appendiceal wall, including muscularis propria.",
-        "structure": "Wall-confined LAMN",
-        "extent": 0.52,
-        "visualCue": "wall",
-        "visualLabel": "Wall-confined LAMN"
+        "code": "pT1",
+        "summary": "The tumor measures up to 2 cm without a higher-category finding.",
+        "structure": "Primary NET ≤2 cm",
+        "extent": 0.28,
+        "visualCue": "size",
+        "visualLabel": "≤2 cm",
+        "sizeMm": 15
+      },
+      {
+        "code": "pT2",
+        "summary": "The tumor measures over 2 cm through 4 cm without a higher-category finding.",
+        "structure": "Primary NET >2–4 cm",
+        "extent": 0.4,
+        "visualCue": "size",
+        "visualLabel": ">2–4 cm",
+        "sizeMm": 30
       },
       {
         "code": "pT3",
-        "summary": "Acellular mucin or mucinous epithelium reaches subserosa or mesoappendix.",
+        "summary": "The tumor exceeds 4 cm or reaches the subserosa or mesoappendix, without a pT4 finding.",
         "structure": "Subserosa / mesoappendix",
-        "extent": 0.69,
+        "extent": 0.7,
         "visualCue": "wall",
         "visualLabel": "Subserosa / mesoappendix"
       },
       {
-        "code": "pT4a",
-        "summary": "Acellular mucin or mucinous epithelium involves serosa.",
-        "structure": "Serosa",
-        "extent": 0.84,
-        "visualCue": "surface",
-        "visualLabel": "Serosa"
-      },
-      {
-        "code": "pT4b",
-        "summary": "Direct extension into an adjacent organ is confirmed.",
-        "structure": "Adjacent organ",
-        "extent": 0.98,
+        "code": "pT4",
+        "summary": "The example shows peritoneal perforation or direct invasion of an adjacent organ.",
+        "structure": "Serosa / adjacent organ",
+        "extent": 0.96,
         "visualCue": "adjacent",
-        "visualLabel": "Adjacent organ"
+        "visualLabel": "Serosa / adjacent organ"
       }
     ],
     "layers": [
@@ -57,7 +59,7 @@
       "Lamina propria / muscularis mucosae",
       "Submucosa",
       "Muscularis propria",
-      "Subserosa",
+      "Subserosa / mesoappendix",
       "Serosa",
       "Adjacent organ"
     ]
@@ -80,7 +82,7 @@
       "checked": "2026-10-10"
     },
     "scope": "HAMN follows the appendiceal carcinoma pT framework.",
-    "caveat": "CAP notes limited supporting data for HAMN staging. The special pTis (LAMN) category does not apply.",
+    "caveat": "CAP notes limited supporting data for HAMN staging.",
     "stages": [
       {
         "code": "pTis",

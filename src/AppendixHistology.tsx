@@ -4,6 +4,9 @@ import {Layers3, MoveVertical, Minus, Plus} from 'lucide-react';
 import {histologyLayers,histologyStageDepth,snapHistologyDepthScenario,HISTOLOGY_TOP} from './histologyGeometry';
 import type {HistologyLayer} from './histologyGeometry';
 import type {ProtocolProfile, ReferenceStage} from './profiles';
+import {netDepths, netWidth, NET_UNITS_PER_MM} from './histologyGeometry';
+import {NET_MIN_MM, NET_MAX_MM, clampSize} from './appendixNet';
+import {centimeters} from './pancreas';
 import './ProtocolHistology.css';
 
 // Original H&E-style tissue illustration. Geometry and textures use stable seeds:
@@ -61,25 +64,36 @@ const Tissue = memo(function Tissue({id,layers,hidden}:{id:string;layers:Histolo
   </g>)}</>;
 });
 
-function TumorProfile({x,y,variant,scale}:{x:number;y:number;variant:number;scale:number}) {
+function TumorProfile({x,y,variant,scale,net}:{x:number;y:number;variant:number;scale:number;net:boolean}) {
   const d=glandPaths[variant%4];
+  if (net) return <g transform={`translate(${x} ${y}) rotate(${variant*47%110-55}) scale(${scale})`}>
+    <path d={d} transform="scale(1.12)" fill="#e6cbd5" opacity=".65"/>
+    <path d={d} fill="#b28fae" stroke="#8e638b" strokeWidth=".6"/>
+    {Array.from({length:23},(_,i)=>{
+      const angle=i*2.399, r=3+random(i,variant+2)*10;
+      return <circle key={i} cx={Math.cos(angle)*r} cy={Math.sin(angle)*r} r="1.35" fill="#795179" opacity=".9"/>;
+    })}
+  </g>;
   return <g transform={`translate(${x} ${y}) rotate(${variant*47}) scale(${scale})`}><path d={d} fill="#e6e0f0" stroke="#b7a7c3" strokeWidth=".7" opacity=".9"/><path d={d} transform="scale(.81)" fill="none" stroke="#c4b1d0" strokeWidth="1.3" strokeDasharray="2 5"/><ellipse cx="5" cy="-5" rx="3.2" ry="1.8" fill="#b99bbc"/></g>;
 }
-function Tumor({id,stage,depth}:{id:string;stage:ReferenceStage;depth:number}) {
-  const inSitu=stage.visualCue==="in-situ",origin=HISTOLOGY_TOP;
-  const h=Math.max(18,depth-origin), rows=Math.ceil(h/25), width=174, columns=19;
+function Tumor({id,stage,depth,width,netOrigin}:{
+  id:string; stage:ReferenceStage; depth:number; width:number; netOrigin?:number
+}) {
+  const net = netOrigin !== undefined;
+  const inSitu=stage.visualCue==="in-situ",origin=netOrigin ?? HISTOLOGY_TOP;
+  const h=Math.max(18,depth-origin), rows=Math.ceil(h/25), columns=19;
   const surfacePath=`M${FRONT-71} 100C${FRONT-42} 96 ${FRONT-17} 107 ${FRONT+9} 101S${FRONT+47} 101 ${FRONT+72} 100L${FRONT+56} 192Q${FRONT} 207 ${FRONT-65} 191Z`;
-  return <g data-testid="reference-histology-tumor" data-pattern="mucin" data-width={width} data-depth={depth}>
+  return <g data-testid="reference-histology-tumor" data-pattern={net?'neuroendocrine':'mucin'} data-width={width} data-depth={depth}>
     <defs><linearGradient id={`${id}-lesion`} x1="0" x2="0" y1="100" y2="220" gradientUnits="userSpaceOnUse"><stop stopColor="#ddc2d2"/><stop offset=".6" stopColor="#e7d3db" stopOpacity=".96"/><stop offset="1" stopColor="#e7d3db" stopOpacity="0"/></linearGradient><clipPath id={`${id}-lesion-clip`}><rect x={FRONT-width/2} y={origin-9} width={width} height={Math.max(20,h+9)}/></clipPath></defs>
-      <g clipPath={`url(#${id}-lesion-clip)`}><path d={surfacePath} fill={`url(#${id}-lesion)`}/>
-      {Array.from({length:rows*columns},(_,i)=>{const row=Math.floor(i/columns), col=i%columns,y=origin+9+row*25+(random(i,8)-.5)*10,x=FRONT+(col-(columns-1)/2)*22+Math.sin(row*.8)*4+(random(i,2)-.5)*7;if(y>depth-18||Math.abs(x-FRONT)>width/2+15)return null;if(row>3&&(random(i,6)<.18||(y>depth-42&&Math.abs(x-FRONT)>width*.3)))return null;return <TumorProfile key={i} x={x} y={y} scale={.58+random(i,4)*.2} variant={i}/>;})}
+      <g clipPath={`url(#${id}-lesion-clip)`}>{!net && <path d={surfacePath} fill={`url(#${id}-lesion)`}/>}
+      {Array.from({length:rows*columns},(_,i)=>{const row=Math.floor(i/columns), col=i%columns,y=origin+9+row*25+(random(i,8)-.5)*10,x=FRONT+(col-(columns-1)/2)*22+Math.sin(row*.8)*4+(random(i,2)-.5)*7;if(y>depth-18||Math.abs(x-FRONT)>width/2+15)return null;if(row>3&&(random(i,6)<.18||(y>depth-42&&Math.abs(x-FRONT)>width*.3)))return null;return <TumorProfile net={net} key={i} x={x} y={y} scale={.58+random(i,4)*.2} variant={i}/>;})}
       {Array.from({length:Math.ceil(h/5)},(_,i)=>{const y=origin+i*5;return <path key={i} d={`M${FRONT-66} ${y}q28-8 58 0t71-2`} fill="none" stroke="#ad87a2" strokeWidth=".45" opacity={inSitu?.12:.15}/>;})}</g>
       {inSitu&&<g>{Array.from({length:74},(_,i)=><ellipse key={i} cx={FRONT-65+random(i,31)*130} cy={HISTOLOGY_TOP+3+random(i,32)*Math.max(6,h-5)} rx={1.1+random(i,3)*.55} ry="1.8" fill="#785078" opacity=".9"/>)}</g>}
-      {!inSitu&&<><path d={`M${FRONT-4} ${depth-18}C${FRONT-11} ${depth-15} ${FRONT-6} ${depth-8} ${FRONT-4} ${depth-7}C${FRONT-6} ${depth-3} ${FRONT-3} ${depth} ${FRONT} ${depth}C${FRONT+6} ${depth} ${FRONT+8} ${depth-6} ${FRONT+4} ${depth-9}C${FRONT+11} ${depth-16} ${FRONT+4} ${depth-21} ${FRONT} ${depth-16}Z`} fill="#cebbdb"/><path d={`M${FRONT-1} ${depth-14}q-4 5 1 8q-2 5 3 3q3-4-1-7q4-5-3-4`} fill="#efdadd"/></>}
+      {!inSitu&&<><path d={`M${FRONT-4} ${depth-18}C${FRONT-11} ${depth-15} ${FRONT-6} ${depth-8} ${FRONT-4} ${depth-7}C${FRONT-6} ${depth-3} ${FRONT-3} ${depth} ${FRONT} ${depth}C${FRONT+6} ${depth} ${FRONT+8} ${depth-6} ${FRONT+4} ${depth-9}C${FRONT+11} ${depth-16} ${FRONT+4} ${depth-21} ${FRONT} ${depth-16}Z`} fill={!net?'#cebbdb':'#9b729a'}/>{!net?<path d={`M${FRONT-1} ${depth-14}q-4 5 1 8q-2 5 3 3q3-4-1-7q4-5-3-4`} fill="#efdadd"/>:<>{[-4,0,3,5].map((dx,i)=><ellipse key={dx} cx={FRONT+dx} cy={depth-12+i*3} rx="1" ry="1.5" fill="#624465"/>)}</>}</>}
   </g>;
 }
 
-function wrapLabel(text:string, max=24) { const words=text.split(' ');const lines:string[]=[];let line='';for(const word of words){if((line+' '+word).trim().length>max&&line){lines.push(line);line=word;}else line+=(line?' ':'')+word;}if(line)lines.push(line);return lines; }
+function wrapLabel(text:string, max=21) { const words=text.split(' ');const lines:string[]=[];let line='';for(const word of words){if((line+' '+word).trim().length>max&&line){lines.push(line);line=word;}else line+=(line?' ':'')+word;}if(line)lines.push(line);return lines; }
 function LayerLabels({layers,hidden}:{layers:HistologyLayer[];hidden:string[]}) {
   return layers.map(l=>{const y=l.top+(l.bottom-l.top)*.5;return <g key={l.name} opacity={hidden.includes(l.name)?.22:1}><path d={`M${l.kind==='adjacent'?500:630} ${y}L674 ${y+2}H690`} stroke="#91818c" strokeWidth=".85" fill="none"/>{l.kind!=='adjacent'&&<path d={`M632 ${y-2.5}l-7 2.5 7 2.5`} fill="#91818c"/>}<text x="705" y={y+6} className="ph-label">{wrapLabel(l.name).map((line,i)=><tspan key={i} x="705" dy={i?15:0}>{line}</tspan>)}</text></g>;});
 }
@@ -89,22 +103,30 @@ interface Props {
   labels: boolean;
   index: number;
   onSelect: (i:number) => void;
+  stage:ReferenceStage;
+  sizeMm?:number;
+  onResize:(mm:number)=>void;
 }
 
-export function AppendixHistology({profile, labels, index, onSelect}:Props) {
+export function AppendixHistology({profile, labels, index, stage, onSelect, sizeMm, onResize}:Props) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g,'');
   const [zoom,setZoom] = useState(1);
   const [scale,setScale] = useState(1);
   const [hidden,setHidden] = useState<string[]>([]);
-  const [dragging,setDragging] = useState(false);
+  const [dragging,setDragging] = useState<'size'|'depth'|null>(null);
   const svg = useRef<SVGSVGElement>(null);
-  const drag = useRef<{pointer:number; offset:number} | null>(null);
+  const drag = useRef<{pointer:number; offset:number; axis:'size'|'depth'} | null>(null);
   const layers = useMemo(() => histologyLayers(profile), [profile]);
-  const depths = useMemo(() => profile.stages.map(item => histologyStageDepth(item,layers)),[layers,profile]);
-  const stage = profile.stages[index];
+  const net = sizeMm !== undefined;
+  const depths = useMemo(() => net ? netDepths(layers) : profile.stages.map(item => histologyStageDepth(item,layers)),[net,layers,profile]);
   const depth = depths[index];
   const radius = Math.max(16, 17 / Math.max(.1,scale));
   const hit = Math.max(26, 24 / Math.max(.1,scale));
+  const width = net ? netWidth(sizeMm) : 174;
+  const handleX = Math.max(HANDLE, FRONT + width/2 + radius + 12);
+  const sizeX = FRONT + width/2 + radius + 8;
+  // Keep the two touch targets apart when the field is scaled down.
+  const sizeY = Math.max(radius+12, depths[0] - Math.max(64,hit*2+12));
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => setScale(entry.contentRect.width / 900));
     observer.observe(svg.current!);
@@ -114,25 +136,29 @@ export function AppendixHistology({profile, labels, index, onSelect}:Props) {
     const point = svg.current!.createSVGPoint();
     point.x = event.clientX;
     point.y = event.clientY;
-    return point.matrixTransform(svg.current!.getScreenCTM()!.inverse()).y;
+    return point.matrixTransform(svg.current!.getScreenCTM()!.inverse());
   }
-  function start(event:PointerEvent<SVGGElement>) {
+  function start(event:PointerEvent<SVGGElement>,axis:'size'|'depth') {
     if (drag.current || event.button !== 0) return;
     event.preventDefault();
-    drag.current = {pointer:event.pointerId, offset:depth - coords(event)};
+    const point=coords(event);
+    const offset=axis==='size' && net ? sizeMm - point.x*2/NET_UNITS_PER_MM : depth - point.y;
+    drag.current = {pointer:event.pointerId, offset, axis};
     svg.current!.setPointerCapture(event.pointerId);
-    setDragging(true);
+    setDragging(axis);
   }
   function move(event:PointerEvent<SVGSVGElement>) {
     if (drag.current?.pointer !== event.pointerId) return;
-    onSelect(snapHistologyDepthScenario(depths, coords(event) + drag.current.offset));
+    const point=coords(event);
+    if (drag.current.axis==='size') onResize(clampSize(point.x*2/NET_UNITS_PER_MM + drag.current.offset));
+    else onSelect(snapHistologyDepthScenario(depths, point.y + drag.current.offset));
   }
   function end(event:PointerEvent<SVGSVGElement>) {
     if (drag.current?.pointer !== event.pointerId) return;
     drag.current = null;
-    setDragging(false);
+    setDragging(null);
   }
-  return <div className={'protocol-histology' + (dragging?' is-dragging':'')}>
+  return <div className={'protocol-histology' + (dragging==='size'?' is-dragging is-resizing':dragging?' is-dragging':'')}>
     <div className="ph-tools">
       <details className="ph-layers">
         <summary><Layers3 size={15}/> Tissue layers · {layers.length-hidden.length} / {layers.length}</summary>
@@ -155,14 +181,14 @@ export function AppendixHistology({profile, labels, index, onSelect}:Props) {
         onPointerUp={end} onPointerCancel={end} onLostPointerCapture={end}>
         <text x="338" y="52" textAnchor="middle" className="ph-caption">LUMINAL SURFACE</text>
         <Tissue id={id} layers={layers} hidden={hidden}/>
-        <Tumor id={id} stage={stage} depth={depth}/>
+        <Tumor id={id} stage={stage} depth={depth} width={width} netOrigin={net ? layers[2].top-12 : undefined}/>
         {labels && <LayerLabels layers={layers} hidden={hidden}/>}
-        <line x1={FRONT+10} x2={HANDLE-radius} y1={depth} y2={depth} stroke="#765271" strokeDasharray="4 3"/>
+        <line x1={FRONT+10} x2={handleX-radius} y1={depth} y2={depth} stroke="#765271" strokeDasharray="4 3"/>
         <g className="ph-front" data-testid="reference-invasive-front" role="slider" tabIndex={0}
           aria-label="Tumor invasive front" aria-orientation="vertical"
           aria-valuemin={1} aria-valuemax={depths.length} aria-valuenow={index+1}
-          aria-valuetext={stage.code+' · '+stage.structure} transform={'translate('+HANDLE+' '+depth+')'}
-          onPointerDown={start} onKeyDown={event => {
+          aria-valuetext={stage.code+' · '+stage.structure} transform={'translate('+handleX+' '+depth+')'}
+          onPointerDown={event=>start(event,'depth')} onKeyDown={event => {
             const keys:Record<string,number> = {ArrowUp:index-1,ArrowDown:index+1,Home:0,End:depths.length-1};
             if (!Object.hasOwn(keys,event.key)) return;
             event.preventDefault();
@@ -174,9 +200,30 @@ export function AppendixHistology({profile, labels, index, onSelect}:Props) {
           <path d="M0-7V7M-3-4L0-7L3-4M-3 4L0 7L3 4" fill="none" stroke="#765271"
             strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" transform={'scale('+radius/15+')'}/>
         </g>
+        {net && <g>
+          <path d={`M${FRONT-width/2} ${sizeY}h${width}m-${width} -5v10m${width}-10v10`} fill="none" stroke="#745072" strokeWidth="1.6"/>
+          <rect x={FRONT-42} y={sizeY-33} width="84" height="24" rx="4" fill="#fffdfa" opacity=".96"/>
+          <text x={FRONT} y={sizeY-16} textAnchor="middle" className="ph-size-text">{centimeters(sizeMm)} cm</text>
+          <g className="ph-size-handle" role="slider" tabIndex={0} aria-label="Tumor size" aria-orientation="horizontal"
+            aria-valuemin={centimeters(NET_MIN_MM)} aria-valuemax={centimeters(NET_MAX_MM)} aria-valuenow={centimeters(sizeMm)}
+            aria-valuetext={centimeters(sizeMm)+' cm · '+stage.code} transform={`translate(${sizeX} ${sizeY})`}
+            onPointerDown={event=>start(event,'size')} onKeyDown={event=>{
+              const delta=event.shiftKey ? .1 : 1;
+              const keys:Record<string,number>={ArrowLeft:sizeMm-delta,ArrowRight:sizeMm+delta,Home:NET_MIN_MM,End:NET_MAX_MM};
+              if (!Object.hasOwn(keys,event.key)) return;
+              event.preventDefault();
+              onResize(clampSize(keys[event.key]));
+            }}>
+            <title>Drag horizontally to resize the tumor</title>
+            <circle r={hit} fill="transparent"/>
+            <circle className="ph-handle-ring" r={radius} fill="#fffdfa" stroke="#895b7e" strokeWidth="1.4"/>
+            <path d="M-7 0H7M-4-3L-7 0L-4 3M4-3L7 0L4 3" fill="none" stroke="#765271" strokeWidth="1.7"
+              strokeLinecap="round" strokeLinejoin="round" transform={'scale('+radius/15+')'}/>
+          </g>
+        </g>}
         <text x="48" y="591" className="ph-caption">H&amp;E-INSPIRED SCHEMATIC · TISSUE PROPORTIONS ARE ILLUSTRATIVE</text>
       </svg>
     </div>
-    <div className="ph-hint"><MoveVertical size={15}/> Drag the arrow up or down to change depth, or use the ↑ and ↓ keys.</div>
+    <div className="ph-hint"><MoveVertical size={15}/> {net ? 'Use ← and → for size, or ↑ and ↓ for depth.' : 'Drag the arrow up or down to change depth, or use the ↑ and ↓ keys.'}</div>
   </div>;
 }
