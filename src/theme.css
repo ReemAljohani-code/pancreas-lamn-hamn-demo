@@ -1,0 +1,75 @@
+/* Interface tokens. Figure palettes stay authored for clinical legibility. */
+:root {
+  --page-bg: #f2f6fb;
+  --surface: #ffffff;
+  --surface-soft: #f5f8fc;
+  --text-primary: #213349;
+  --text-secondary: #536e87;
+  --text-muted: #6c8299;
+  --border: #d4e0ec;
+  --accent: #176dd3;
+  --accent-soft: #e8f3ff;
+  --shadow: 0 8px 30px #244c7010;
+  --green: var(--accent);
+  --muted: var(--text-muted);
+  --cream: var(--page-bg);
+  color: var(--text-primary);
+  background: var(--page-bg);
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --page-bg: #0b1420;
+  --surface: #132032;
+  --surface-soft: #192a3d;
+  --text-primary: #e3ecf7;
+  --text-secondary: #b0c1d5;
+  --text-muted: #91a8c1;
+  --border: #31465e;
+  --accent: #78b8ff;
+  --accent-soft: #203e5d;
+  --shadow: 0 8px 30px #00000030;
+  --green: var(--accent);
+  --muted: var(--text-muted);
+  --cream: var(--page-bg);
+  color: var(--text-primary);
+  background: var(--page-bg);
+  color-scheme: dark;
+}
+body { background: var(--page-bg); color: var(--text-primary); }
+
+:root[data-theme='dark'] :is(.app-header,.stage-panel,.anatomy-workspace,.modal,.reference-controls,.anatomy-console) {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text-primary);
+}
+:root[data-theme='dark'] :is(.canvas-toolbar,.canvas-bottom,.clinical-note,.ph-tools,.ph-hint) {
+  background: var(--surface-soft);
+  border-color: var(--border);
+  color: var(--text-secondary);
+}
+:root[data-theme='dark'] :is(.module-title h1,.stage-panel h3,.modal-heading h2,.source-content h3) { color: var(--text-primary); }
+:root[data-theme='dark'] :is(.app-header nav button,.toolbar-button,.module-meta,.reference-control-bottom,.stage-panel p,.page-footer,.review-label,.source-content p,.console-diameter,.console-footnote,.reference-panel .clinical-note p,.ph-layers summary) { color: var(--text-secondary); }
+:root[data-theme='dark'] :is(.eyebrow,.console-label,.stage-panel .eyebrow,.stage-result .eyebrow,.workspace-breadcrumb) { color: var(--text-muted); }
+:root[data-theme='dark'] :is(.stage-value,.reference-source,.toolbar-button.selected,.app-header nav button.active,.workspace-breadcrumb > span,.reference-control-bottom .active) { color: var(--accent); }
+:root[data-theme='dark'] .app-header nav button.active:after { background: var(--accent); }
+:root[data-theme='dark'] :is(.stage-divider) { background: var(--border); }
+:root[data-theme='dark'] :is(.stage-panel,.anatomy-workspace) { box-shadow: var(--shadow); }
+:root[data-theme='dark'] :is(.reference-scope,.next-stage) { border-color: var(--border); }
+
+:root[data-theme='dark'] :is(.ph-zoom button,.ph-layer-list label,.reference-stage-tabs button,.control-chip span) {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--text-secondary);
+}
+:root[data-theme='dark'] :is(.console-diameter input) { background: var(--surface); border-color: var(--border); color: var(--text-primary); }
+:root[data-theme='dark'] input::placeholder { color: var(--text-muted); opacity: 1; }
+:root[data-theme='dark'] :is(.reference-stage-tabs button.active,.control-chip.is-active span,.structure-pill,.icon-box) { background: var(--accent-soft); color: var(--accent); border-color: #4d78a2; }
+:root[data-theme='dark'] .ph-hint kbd { background: #243c54; color: var(--text-primary); }
+:root[data-theme='dark'] .modal::backdrop { background: #030b15b5; }
+:root[data-theme='dark'] .skip-link { background: var(--surface); color: var(--text-primary); }
+
+/* Never invert or recolor medical imagery. The authored canvas background is
+   part of its palette, including labels, gross-size comparisons and overlays. */
+:root[data-theme='dark'] :is(.protocol-histology,.ph-scroll,.pancreas-canvas) { color-scheme: light; }
+:root[data-theme='dark'] .protocol-histology { background: #fcfbf8; }
+:root[data-theme='dark'] .ph-scroll { background: #fcfbf8; }

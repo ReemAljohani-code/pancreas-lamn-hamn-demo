@@ -1,0 +1,144 @@
+{
+  "lamn": {
+    "id": "appendix-lamn",
+    "name": "Low-grade appendiceal mucinous neoplasm",
+    "shortName": "Low-grade appendiceal mucinous neoplasm",
+    "group": "Gastrointestinal",
+    "protocolIds": [
+      "appendix"
+    ],
+    "organ": "appendix",
+    "visual": "wall",
+    "edition": "AJCC version 9",
+    "source": {
+      "url": "https://www.cap.org/wp-content/uploads/protocols/Appendix_5.1.0.0.REL_CAPCP.pdf?download=true",
+      "version": "5.1.0.0",
+      "pages": "8",
+      "checked": "2026-10-10"
+    },
+    "scope": "LAMN uses its own wall-confinement rule.",
+    "caveat": "LAMN has no pT1 or pT2 category. Serosal mucin must be distinguished from processing contamination.",
+    "stages": [
+      {
+        "code": "pTis (LAMN)",
+        "summary": "LAMN remains within the appendiceal wall, including muscularis propria.",
+        "structure": "Wall-confined LAMN",
+        "extent": 0.52,
+        "visualCue": "wall",
+        "visualLabel": "Wall-confined LAMN"
+      },
+      {
+        "code": "pT3",
+        "summary": "Acellular mucin or mucinous epithelium reaches subserosa or mesoappendix.",
+        "structure": "Subserosa / mesoappendix",
+        "extent": 0.69,
+        "visualCue": "wall",
+        "visualLabel": "Subserosa / mesoappendix"
+      },
+      {
+        "code": "pT4a",
+        "summary": "Acellular mucin or mucinous epithelium involves serosa.",
+        "structure": "Serosa",
+        "extent": 0.84,
+        "visualCue": "surface",
+        "visualLabel": "Serosa"
+      },
+      {
+        "code": "pT4b",
+        "summary": "Direct extension into an adjacent organ is confirmed.",
+        "structure": "Adjacent organ",
+        "extent": 0.98,
+        "visualCue": "adjacent",
+        "visualLabel": "Adjacent organ"
+      }
+    ],
+    "layers": [
+      "Epithelium",
+      "Lamina propria / muscularis mucosae",
+      "Submucosa",
+      "Muscularis propria",
+      "Subserosa",
+      "Serosa",
+      "Adjacent organ"
+    ]
+  },
+  "hamn": {
+    "id": "appendix-hamn",
+    "name": "High-grade appendiceal mucinous neoplasm",
+    "shortName": "High-grade appendiceal mucinous neoplasm",
+    "group": "Gastrointestinal",
+    "protocolIds": [
+      "appendix"
+    ],
+    "organ": "appendix",
+    "visual": "wall",
+    "edition": "AJCC version 9",
+    "source": {
+      "url": "https://www.cap.org/wp-content/uploads/protocols/Appendix_5.1.0.0.REL_CAPCP.pdf?download=true",
+      "version": "5.1.0.0",
+      "pages": "8",
+      "checked": "2026-10-10"
+    },
+    "scope": "HAMN follows the appendiceal carcinoma pT framework.",
+    "caveat": "CAP notes limited supporting data for HAMN staging. The special pTis (LAMN) category does not apply.",
+    "stages": [
+      {
+        "code": "pTis",
+        "summary": "Intramucosal carcinoma has not crossed muscularis mucosae.",
+        "structure": "Mucosa",
+        "extent": 0.17,
+        "visualCue": "in-situ",
+        "visualLabel": "Mucosa"
+      },
+      {
+        "code": "pT1",
+        "summary": "Invasion crosses muscularis mucosae into submucosa only.",
+        "structure": "Submucosa",
+        "extent": 0.35,
+        "visualCue": "wall",
+        "visualLabel": "Submucosa"
+      },
+      {
+        "code": "pT2",
+        "summary": "The deepest invasion reaches muscularis propria.",
+        "structure": "Muscularis propria",
+        "extent": 0.52,
+        "visualCue": "wall",
+        "visualLabel": "Muscularis propria"
+      },
+      {
+        "code": "pT3",
+        "summary": "Invasion passes muscle into subserosa or mesoappendix.",
+        "structure": "Subserosa / mesoappendix",
+        "extent": 0.69,
+        "visualCue": "wall",
+        "visualLabel": "Subserosa / mesoappendix"
+      },
+      {
+        "code": "pT4a",
+        "summary": "Tumor or qualifying mucin reaches the serosal surface.",
+        "structure": "Serosa",
+        "extent": 0.84,
+        "visualCue": "surface",
+        "visualLabel": "Serosa"
+      },
+      {
+        "code": "pT4b",
+        "summary": "Histology confirms direct invasion of another organ.",
+        "structure": "Adjacent organ",
+        "extent": 0.98,
+        "visualCue": "adjacent",
+        "visualLabel": "Adjacent organ"
+      }
+    ],
+    "layers": [
+      "Epithelium",
+      "Lamina propria / muscularis mucosae",
+      "Submucosa",
+      "Muscularis propria",
+      "Subserosa",
+      "Serosa",
+      "Adjacent organ"
+    ]
+  }
+}
